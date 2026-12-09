@@ -1,17 +1,21 @@
 # LEMON — 3D Simulator Projects
 
-คลังโปรเจกต์เกม 3D แนว First-Person Simulator ด้วย **Three.js**
+คลังโปรเจกต์เกม **3D First-Person Cafe Simulator** (Sunrise Cafe Simulator 3D) ที่พัฒนาด้วยคอนเซปต์และเกมเพลย์เดียวกันบน 2 Web 3D Engine เพื่อเปรียบเทียบการใช้งานจริง (รองรับมือถือแนวนอน)
 
 ## โครงสร้างโฟลเดอร์ (Repository Layout)
-- `TEST/Threejs/` — **Sunrise Cafe Simulator 3D (Mobile-First Landscape)**: เกม 3D เปิดร้านกาแฟมุมมองบุคคลที่ 1 ออกแบบสำหรับเล่นแนวนอนบนมือถือและเดสก์ท็อป
+- `TEST/Threejs/` — เวอร์ชัน **Three.js** (ไฟล์เบา ~651 KB, โหลดไว, Custom AABB collision & procedural geometry)
+- `TEST/Babylonjs/` — เวอร์ชัน **Babylon.js 9** (เอนจินครบเครื่อง, มี `GlowLayer`, `HighlightLayer` ขอบเรืองแสง, `ParticleSystem` และระบบ `moveWithCollisions` ในตัว)
 
 ## ลิงก์เปิดเล่นบนมือถือ (GitHub Pages)
-- เล่นเกมได้ที่: **https://chayyyy05-cmd.github.io/LEMON/TEST/Threejs/**
+- **หน้าเลือกเอนจิน (LEMON Hub):** https://chayyyy05-cmd.github.io/LEMON/
+- **เวอร์ชัน Three.js:** https://chayyyy05-cmd.github.io/LEMON/TEST/Threejs/
+- **เวอร์ชัน Babylon.js:** https://chayyyy05-cmd.github.io/LEMON/TEST/Babylonjs/
 
 ## การ Build ในเครื่อง (Local Build)
 ```bash
-cd TEST/Threejs
-npm install
-npm run build
+# Three.js
+cd TEST/Threejs && npm install && npm run build
+
+# Babylon.js
+cd TEST/Babylonjs && npm install && npm run build
 ```
-ไฟล์ที่ build แล้วจะอยู่ที่ `TEST/Threejs/dist/index.html` และ `TEST/Threejs/dist/manifest.json`

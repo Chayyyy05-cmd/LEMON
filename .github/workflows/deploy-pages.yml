@@ -1,4 +1,4 @@
-name: Deploy LEMON/TEST/Threejs to GitHub Pages
+name: Deploy LEMON 3D Games to GitHub Pages
 
 on:
   push:
@@ -32,30 +32,130 @@ jobs:
           npm ci || npm install
           npm run build
 
+      - name: Install and build TEST/Babylonjs
+        working-directory: TEST/Babylonjs
+        run: |
+          npm ci || npm install
+          npm run build
+
       - name: Stage _site for GitHub Pages
         run: |
-          mkdir -p _site/TEST/Threejs
+          mkdir -p _site/TEST/Threejs _site/TEST/Babylonjs
           touch _site/.nojekyll
           cp TEST/Threejs/dist/index.html TEST/Threejs/dist/manifest.json _site/TEST/Threejs/
+          cp TEST/Babylonjs/dist/index.html TEST/Babylonjs/dist/manifest.json _site/TEST/Babylonjs/
           cat <<'EOF' > _site/index.html
           <!DOCTYPE html>
           <html lang="th">
           <head>
             <meta charset="UTF-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-            <meta http-equiv="refresh" content="0; url=./TEST/Threejs/" />
-            <title>LEMON — Sunrise Cafe Simulator 3D</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+            <meta name="theme-color" content="#241710" />
+            <title>LEMON Hub — Sunrise Cafe 3D (Three.js vs Babylon.js)</title>
             <style>
-              body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #241710; color: #fef3c7; font-family: system-ui, sans-serif; text-align: center; padding: 20px; }
-              a.btn { display: inline-block; margin-top: 14px; padding: 12px 22px; background: #2b5944; color: #fff; text-decoration: none; border-radius: 12px; font-weight: 700; }
+              * { box-sizing: border-box; }
+              body {
+                margin: 0;
+                min-height: 100dvh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                background: linear-gradient(155deg, #241710 0%, #3b2416 100%);
+                color: #fef3c7;
+                font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Thai', sans-serif;
+              }
+              .wrap {
+                width: 100%;
+                max-width: 760px;
+              }
+              .kicker {
+                font-size: 12px;
+                font-weight: 800;
+                letter-spacing: 0.14em;
+                color: #fcd34d;
+                margin-bottom: 6px;
+              }
+              h1 {
+                margin: 0 0 8px 0;
+                font-size: 28px;
+                font-weight: 900;
+                color: #fffbeb;
+              }
+              .sub {
+                margin: 0 0 22px 0;
+                font-size: 14px;
+                color: #e7dccb;
+                line-height: 1.5;
+              }
+              .cards {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 16px;
+              }
+              a.card {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 14px;
+                padding: 20px;
+                border-radius: 18px;
+                background: rgba(252, 247, 238, 0.96);
+                color: #241710;
+                text-decoration: none;
+                border: 2px solid #d6bfa2;
+                box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+                transition: transform 0.15s ease;
+              }
+              a.card:hover { transform: translateY(-2px); }
+              .badge {
+                display: inline-block;
+                padding: 4px 10px;
+                border-radius: 999px;
+                font-size: 11px;
+                font-weight: 800;
+                width: fit-content;
+              }
+              .b-three { background: #dcfce7; color: #166534; }
+              .b-babylon { background: #ffedd5; color: #9a3412; }
+              h2 { margin: 8px 0 6px 0; font-size: 20px; font-weight: 900; }
+              p { margin: 0; font-size: 13px; color: #5c402d; line-height: 1.45; }
+              .cta {
+                padding: 11px 16px;
+                border-radius: 12px;
+                text-align: center;
+                font-weight: 800;
+                font-size: 14px;
+                color: #fff;
+              }
+              .cta-three { background: #2b5944; }
+              .cta-babylon { background: #c2410c; }
             </style>
           </head>
           <body>
-            <div>
-              <h2>LEMON / TEST / Threejs</h2>
-              <p>กำลังพาเข้าสู่ Sunrise Cafe Simulator 3D...</p>
-              <a class="btn" href="./TEST/Threejs/">เปิดเกม Sunrise Cafe 3D</a>
-            </div>
+            <main class="wrap">
+              <div class="kicker">LEMON / TEST • 3D SIMULATOR LAB</div>
+              <h1>Sunrise Cafe Simulator 3D</h1>
+              <p class="sub">เปรียบเทียบเกมแนว 3D First-Person Simulator คอนเซปต์เดียวกัน บน 2 เอนจินเว็บยอดนิยม (รองรับมือถือแนวนอน)</p>
+              <div class="cards">
+                <a class="card" href="./TEST/Threejs/">
+                  <div>
+                    <span class="badge b-three">THREE.JS • ~651 KB</span>
+                    <h2>เวอร์ชัน Three.js</h2>
+                    <p>ไฟล์เบา โหลดไวมาก ใช้ Raycast + Box3 Outline + Custom AABB Sliding Collision</p>
+                  </div>
+                  <div class="cta cta-three">เปิดเล่น Three.js →</div>
+                </a>
+                <a class="card" href="./TEST/Babylonjs/">
+                  <div>
+                    <span class="badge b-babylon">BABYLON.JS 9 • ~2.2 MB</span>
+                    <h2>เวอร์ชัน Babylon.js</h2>
+                    <p>เอนจินครบเครื่องในตัว มี HighlightLayer เส้นขอบเรืองแสง, GlowLayer, ParticleSystem และ Collision ในตัว</p>
+                  </div>
+                  <div class="cta cta-babylon">เปิดเล่น Babylon.js →</div>
+                </a>
+              </div>
+            </main>
           </body>
           </html>
           EOF

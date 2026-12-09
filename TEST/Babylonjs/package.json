@@ -1,0 +1,15 @@
+{
+  "name": "sunrise-cafe-simulator-babylonjs",
+  "version": "1.0.0",
+  "description": "Sunrise Cafe Simulator 3D — Mobile Landscape First-Person Simulator (Babylon.js)",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^9.39.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}
