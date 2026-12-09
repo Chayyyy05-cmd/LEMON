@@ -1,0 +1,9 @@
+{
+  "name": "Sunrise Cafe Simulator 3D",
+  "short_name": "Sunrise Cafe",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#241710",
+  "theme_color": "#241710"
+}

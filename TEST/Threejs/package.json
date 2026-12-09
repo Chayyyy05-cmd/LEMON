@@ -1,0 +1,15 @@
+{
+  "name": "sunrise-cafe-simulator-3d",
+  "version": "1.0.0",
+  "description": "3D First-Person Cafe Simulator built with Three.js",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}

@@ -1,0 +1,83 @@
+name: Deploy LEMON/TEST/Threejs to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install and build TEST/Threejs
+        working-directory: TEST/Threejs
+        run: |
+          npm ci || npm install
+          npm run build
+
+      - name: Stage _site for GitHub Pages
+        run: |
+          mkdir -p _site/TEST/Threejs
+          touch _site/.nojekyll
+          cp TEST/Threejs/dist/index.html TEST/Threejs/dist/manifest.json _site/TEST/Threejs/
+          cat <<'EOF' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="th">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <meta http-equiv="refresh" content="0; url=./TEST/Threejs/" />
+            <title>LEMON — Sunrise Cafe Simulator 3D</title>
+            <style>
+              body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #241710; color: #fef3c7; font-family: system-ui, sans-serif; text-align: center; padding: 20px; }
+              a.btn { display: inline-block; margin-top: 14px; padding: 12px 22px; background: #2b5944; color: #fff; text-decoration: none; border-radius: 12px; font-weight: 700; }
+            </style>
+          </head>
+          <body>
+            <div>
+              <h2>LEMON / TEST / Threejs</h2>
+              <p>กำลังพาเข้าสู่ Sunrise Cafe Simulator 3D...</p>
+              <a class="btn" href="./TEST/Threejs/">เปิดเกม Sunrise Cafe 3D</a>
+            </div>
+          </body>
+          </html>
+          EOF
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
