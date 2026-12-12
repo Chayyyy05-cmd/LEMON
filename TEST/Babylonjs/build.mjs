@@ -79,8 +79,8 @@ async function run() {
 
   execFileSync('node', ['--check', bundleOut], { stdio: 'inherit' });
 
+  await syncModels({ rootDir });
   copyAssetsToDist();
-  await syncModels({ rootDir, destDir: distDir });
 
   const jsCode = fs.readFileSync(bundleOut, 'utf8').replace(/<\/script/gi, '<\\/script');
   const cssCode = fs.readFileSync(path.join(rootDir, 'src', 'styles.css'), 'utf8');

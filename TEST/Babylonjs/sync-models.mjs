@@ -63,13 +63,13 @@ function fetchViaLocalFallback(rootDir, sourcePath, targetPath) {
     if (fs.existsSync(c.file)) {
       const buf = fs.readFileSync(c.file);
       assertValidGlb(buf, c.file);
-      return { buf, method: c.method };
+      return { buf, method: c.method, sourceFile: c.file };
     }
   }
   throw new Error(`No local fallback found for ${sourcePath}`);
 }
 
-export async function syncModels({ rootDir = defaultRootDir, destDir = path.join(defaultRootDir, 'dist') } = {}) {
+export async function syncModels({ rootDir = defaultRootDir, destDir = null } = {}) {
   const manifestPath = path.join(rootDir, 'models.json');
   if (!fs.existsSync(manifestPath)) {
     console.log('[sync-models] No models.json found, skipping remote model sync.');
@@ -112,11 +112,20 @@ export async function syncModels({ rootDir = defaultRootDir, destDir = path.join
       throw new Error(`Failed to sync model "${asset.id}" (${asset.source}): ${errors.join(' | ')}`);
     }
 
-    const outPath = path.join(destDir, asset.target);
-    fs.mkdirSync(path.dirname(outPath), { recursive: true });
-    fs.writeFileSync(outPath, fetched.buf);
+    const repoOutPath = path.join(rootDir, asset.target);
+    if (!fetched.sourceFile || path.resolve(fetched.sourceFile) !== path.resolve(repoOutPath)) {
+      fs.mkdirSync(path.dirname(repoOutPath), { recursive: true });
+      fs.writeFileSync(repoOutPath, fetched.buf);
+    }
+
+    if (destDir && path.resolve(destDir) !== path.resolve(rootDir)) {
+      const extraOutPath = path.join(destDir, asset.target);
+      fs.mkdirSync(path.dirname(extraOutPath), { recursive: true });
+      fs.writeFileSync(extraOutPath, fetched.buf);
+    }
+
     const kb = (fetched.buf.length / 1024).toFixed(1);
-    console.log(`[sync-models] ${asset.id}: synced via ${fetched.method} (${repo}@${ref}) -> ${asset.target} (${kb} KB, magic=glTF)`);
+    console.log(`[sync-models] ${asset.id}: copied via ${fetched.method} (${repo}@${ref}) -> ${asset.target} (${kb} KB, magic=glTF)`);
     results.push({ id: asset.id, target: asset.target, method: fetched.method, bytes: fetched.buf.length });
   }
 
@@ -129,7 +138,7 @@ const isCli =
 
 if (isCli) {
   const args = process.argv.slice(2);
-  let destDir = path.join(defaultRootDir, 'dist');
+  let destDir = null;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--dest' && args[i + 1]) {
       destDir = path.resolve(defaultRootDir, args[i + 1]);

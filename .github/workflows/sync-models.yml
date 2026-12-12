@@ -1,0 +1,39 @@
+name: Sync 3D Models into LEMON
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "TEST/Babylonjs/models.json"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout LEMON
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Copy 3D models from Chayyyy05-cmd/models
+        working-directory: TEST/Babylonjs
+        run: node sync-models.mjs
+
+      - name: Commit synced .glb files to LEMON repo if updated
+        run: |
+          if [ -n "$(git status --porcelain TEST/Babylonjs/assets/models/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add TEST/Babylonjs/assets/models/
+            git commit -m "Sync copied .glb models from Chayyyy05-cmd/models"
+            git push
+          else
+            echo "All copied .glb files in TEST/Babylonjs/assets/models/ are already up to date."
+          fi
