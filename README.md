@@ -5,6 +5,7 @@
 ## โครงสร้างโฟลเดอร์ (Repository Layout)
 - `TEST/Threejs/` — เวอร์ชัน **Three.js** (ไฟล์เบา ~651 KB, โหลดไว, Custom AABB collision & procedural geometry)
 - `TEST/Babylonjs/` — เวอร์ชัน **Babylon.js 9** (เอนจินครบเครื่อง, มี `GlowLayer`, `HighlightLayer` ขอบเรืองแสง, `ParticleSystem` และระบบ `moveWithCollisions` ในตัว)
+- `TEST/models/intro_and_demo/` — คู่มือและชุดพร้อมต์เตรียมภาพ Reference สำหรับสร้างโมเดล 3D ([`Prompt.md`](./TEST/models/intro_and_demo/Prompt.md), [`Manual.md`](./TEST/models/intro_and_demo/Manual.md))
 
 ## ลิงก์เปิดเล่นบนมือถือ (GitHub Pages)
 - **หน้าเลือกเอนจิน (LEMON Hub):** https://chayyyy05-cmd.github.io/LEMON/
