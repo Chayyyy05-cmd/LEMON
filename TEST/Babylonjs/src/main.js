@@ -2,6 +2,7 @@ import '@babylonjs/core/Collisions/collisionCoordinator';
 import '@babylonjs/core/Culling/ray';
 import '@babylonjs/core/Layers/effectLayerSceneComponent';
 import '@babylonjs/core/Particles/particleSystemComponent';
+import '@babylonjs/loaders/glTF';
 
 import { Engine } from '@babylonjs/core/Engines/engine';
 import { Scene } from '@babylonjs/core/scene';

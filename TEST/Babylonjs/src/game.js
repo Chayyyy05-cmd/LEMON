@@ -348,8 +348,16 @@ export class CafeGame {
     this.dynamicRefs.espressoSlot.setEnabled(em.status === 'ready');
     const ledHex = em.status === 'brewing' ? '#f59e0b' : em.status === 'ready' ? '#38bdf8' : '#22c55e';
     const ledCol = Color3.FromHexString(ledHex);
-    this.dynamicRefs.espressoLedMat.diffuseColor = ledCol;
-    this.dynamicRefs.espressoLedMat.emissiveColor = ledCol;
+    this.dynamicRefs.espressoLedHex = ledHex;
+    const ledMat = this.dynamicRefs.espressoLedMat;
+    if (ledMat) {
+      if ('albedoColor' in ledMat) {
+        ledMat.albedoColor = ledCol;
+      } else {
+        ledMat.diffuseColor = ledCol;
+      }
+      ledMat.emissiveColor = ledCol;
+    }
 
     const st = this.stations.steamer;
     this.dynamicRefs.steamerSlot.setEnabled(st.status === 'ready');
@@ -700,7 +708,12 @@ export class CafeGame {
           : [found.object];
         const rimColor = new Color3(1, 0.78, 0.22);
         meshes.forEach((m) => {
-          if (m.isVisible && m.isEnabled() && m.material && (m.material.alpha === undefined || m.material.alpha >= 0.95)) {
+          const mat = m.material;
+          const isOpaque = mat
+            && (mat.alpha === undefined || mat.alpha >= 0.95)
+            && mat.transparencyMode !== 2
+            && mat.alphaMode !== 2;
+          if (m.isVisible && m.isEnabled() && isOpaque) {
             this.highlightLayer.addMesh(m, rimColor);
           }
         });

@@ -5,6 +5,7 @@ import esbuild from 'esbuild';
 
 const rootDir = path.dirname(new URL(import.meta.url).pathname);
 const distDir = path.join(rootDir, 'dist');
+const assetsDir = path.join(rootDir, 'assets');
 fs.mkdirSync(distDir, { recursive: true });
 
 const args = process.argv.slice(2);
@@ -16,8 +17,33 @@ for (let i = 0; i < args.length; i++) {
   }
 }
 
-function buildHtml({ jsCode, cssCode, includeManifest }) {
+function collectEmbeddedModels(dir, baseDir, map = {}) {
+  if (!fs.existsSync(dir)) return map;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      collectEmbeddedModels(full, baseDir, map);
+    } else if (entry.name.toLowerCase().endsWith('.glb')) {
+      const rel = './' + path.relative(baseDir, full).replace(/\\/g, '/');
+      const b64 = fs.readFileSync(full).toString('base64');
+      map[rel] = `data:model/gltf-binary;base64,${b64}`;
+    }
+  }
+  return map;
+}
+
+function copyAssetsToDist() {
+  if (!fs.existsSync(assetsDir)) return;
+  const destAssets = path.join(distDir, 'assets');
+  fs.rmSync(destAssets, { recursive: true, force: true });
+  fs.cpSync(assetsDir, destAssets, { recursive: true });
+}
+
+function buildHtml({ jsCode, cssCode, includeManifest, embeddedModelsJson = null }) {
   const manifestLink = includeManifest ? '\n  <link rel="manifest" href="./manifest.json" />' : '';
+  const embedScript = embeddedModelsJson
+    ? `\n  <script>window.__EMBEDDED_MODELS__=${embeddedModelsJson};</script>`
+    : '';
   return `<!DOCTYPE html>
 <!-- BUILD_STATUS: pending -->
 <html lang="th">
@@ -32,7 +58,7 @@ function buildHtml({ jsCode, cssCode, includeManifest }) {
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
-  <div id="ui-root"></div>
+  <div id="ui-root"></div>${embedScript}
   <script>${jsCode}</script>
 </body>
 </html>
@@ -51,6 +77,8 @@ async function run() {
   });
 
   execFileSync('node', ['--check', bundleOut], { stdio: 'inherit' });
+
+  copyAssetsToDist();
 
   const jsCode = fs.readFileSync(bundleOut, 'utf8').replace(/<\/script/gi, '<\\/script');
   const cssCode = fs.readFileSync(path.join(rootDir, 'src', 'styles.css'), 'utf8');
@@ -74,7 +102,9 @@ async function run() {
 
   if (artifactPath) {
     fs.mkdirSync(path.dirname(artifactPath), { recursive: true });
-    const artifactContent = buildHtml({ jsCode, cssCode, includeManifest: false });
+    const embeddedMap = collectEmbeddedModels(assetsDir, rootDir);
+    const embeddedModelsJson = JSON.stringify(embeddedMap).replace(/<\/script/gi, '<\\/script');
+    const artifactContent = buildHtml({ jsCode, cssCode, includeManifest: false, embeddedModelsJson });
     fs.writeFileSync(artifactPath, artifactContent, 'utf8');
     console.log(`Wrote artifact ${artifactPath} (${(Buffer.byteLength(artifactContent, 'utf8') / 1024).toFixed(1)} KB)`);
   }

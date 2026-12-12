@@ -20,6 +20,7 @@ import {
   createTabletTexture,
   createParticleDotTexture,
 } from './textures.js';
+import { setupProceduralStudioEnv, loadGlbModel } from './assetLoader.js';
 
 function makeMat(scene, name, { color = '#ffffff', emissive = null, alpha = 1, specular = 0.14, texture = null, emissiveTex = null } = {}) {
   const mat = new StandardMaterial(name, scene);
@@ -329,6 +330,7 @@ export function createCustomerMesh(scene, variant = 0) {
 
 export function buildCafeScene(scene) {
   scene.collisionsEnabled = true;
+  setupProceduralStudioEnv(scene);
   const dynamicRefs = {};
 
   // Lighting
@@ -626,43 +628,46 @@ export function buildCafeScene(scene) {
   frontCounterTop.receiveShadows = true;
   frontCounterTop.isPickable = false;
 
-  // --- Interactive Station: Espresso Machine ---
+  // --- Interactive Station: Espresso Machine (GLB Pro Model with Procedural Fallback) ---
   const espressoGroup = new TransformNode('espresso_machine', scene);
   espressoGroup.position.set(-1.6, 0.96, -3.65);
+
+  const emPlaceholder = new TransformNode('emPlaceholder', scene);
+  emPlaceholder.parent = espressoGroup;
 
   const emBody = MeshBuilder.CreateBox('emBody', { width: 0.76, height: 0.52, depth: 0.48 }, scene);
   emBody.material = darkMetalMat;
   emBody.position.y = 0.26;
-  emBody.parent = espressoGroup;
+  emBody.parent = emPlaceholder;
   shadowGen.addShadowCaster(emBody);
 
   const emTop = MeshBuilder.CreateBox('emTop', { width: 0.78, height: 0.06, depth: 0.5 }, scene);
   emTop.material = metalMat;
   emTop.position.y = 0.54;
-  emTop.parent = espressoGroup;
+  emTop.parent = emPlaceholder;
 
   const emDrip = MeshBuilder.CreateBox('emDrip', { width: 0.7, height: 0.05, depth: 0.22 }, scene);
   emDrip.material = metalMat;
   emDrip.position.set(0, 0.03, 0.26);
-  emDrip.parent = espressoGroup;
+  emDrip.parent = emPlaceholder;
 
   [-0.18, 0.18].forEach((hx, i) => {
     const head = MeshBuilder.CreateCylinder(`emHead_${i}`, { diameter: 0.13, height: 0.08, tessellation: 12 }, scene);
     head.material = metalMat;
     head.position.set(hx, 0.34, 0.27);
-    head.parent = espressoGroup;
+    head.parent = emPlaceholder;
   });
 
   const emHopper = MeshBuilder.CreateCylinder('emHopper', { diameterTop: 0.24, diameterBottom: 0.16, height: 0.22, tessellation: 12 }, scene);
   emHopper.material = makeMat(scene, 'hopperMat', { color: '#3b2314', alpha: 0.85, specular: 0.5 });
   emHopper.position.set(0, 0.68, -0.05);
-  emHopper.parent = espressoGroup;
+  emHopper.parent = emPlaceholder;
 
   const emLedMat = makeMat(scene, 'emLedMat', { color: '#22c55e', emissive: '#22c55e' });
   const emLed = MeshBuilder.CreateSphere('emLed', { diameter: 0.044, segments: 8 }, scene);
   emLed.material = emLedMat;
   emLed.position.set(0, 0.46, 0.25);
-  emLed.parent = espressoGroup;
+  emLed.parent = emPlaceholder;
 
   const emPourStream = MeshBuilder.CreateCylinder('emPour', { diameter: 0.018, height: 0.16, tessellation: 8 }, scene);
   emPourStream.material = makeMat(scene, 'pourMat', { color: '#3b1f0e', emissive: '#241005' });
@@ -677,8 +682,47 @@ export function buildCafeScene(scene) {
 
   tagInteractable(espressoGroup, 'espresso_machine');
   dynamicRefs.espressoLedMat = emLedMat;
+  dynamicRefs.espressoLedHex = '#22c55e';
   dynamicRefs.espressoPour = emPourStream;
   dynamicRefs.espressoSlot = emSlot;
+
+  loadGlbModel(scene, './assets/models/machines/espresso_machine_pro.glb')
+    .then(({ root: glbRoot, meshes }) => {
+      glbRoot.parent = espressoGroup;
+      glbRoot.position.set(0, 0, 0);
+      emPlaceholder.setEnabled(false);
+
+      // Align coffee pour stream & cup slot beneath left portafilter spout on drip tray
+      emPourStream.position.set(0.17, 0.19, 0.167);
+      emSlot.position.set(0.17, 0.105, 0.167);
+
+      const ledMesh = meshes.find((m) => m.name === 'led_status' || m.name.endsWith('led_status'));
+      if (ledMesh && ledMesh.material) {
+        dynamicRefs.espressoLedMat = ledMesh.material;
+        const col = Color3.FromHexString(dynamicRefs.espressoLedHex || '#22c55e');
+        if ('albedoColor' in ledMesh.material) {
+          ledMesh.material.albedoColor = col;
+        } else {
+          ledMesh.material.diffuseColor = col;
+        }
+        ledMesh.material.emissiveColor = col;
+      }
+
+      meshes.forEach((m) => {
+        if (m.getTotalVertices() > 0 && m.material && m.material.transparencyMode !== 2) {
+          shadowGen.addShadowCaster(m);
+        }
+      });
+
+      tagInteractable(espressoGroup, 'espresso_machine');
+      emPourStream.isPickable = false;
+      emSlot.getChildMeshes().forEach((m) => {
+        m.isPickable = false;
+      });
+    })
+    .catch((err) => {
+      console.warn('Fallback to procedural espresso machine:', err);
+    });
 
   // --- Interactive Station: Milk Steamer ---
   const steamerGroup = new TransformNode('milk_steamer', scene);

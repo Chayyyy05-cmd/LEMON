@@ -44,6 +44,7 @@ jobs:
           touch _site/.nojekyll
           cp TEST/Threejs/dist/index.html TEST/Threejs/dist/manifest.json _site/TEST/Threejs/
           cp TEST/Babylonjs/dist/index.html TEST/Babylonjs/dist/manifest.json _site/TEST/Babylonjs/
+          cp -r TEST/Babylonjs/dist/assets _site/TEST/Babylonjs/assets
           cat <<'EOF' > _site/index.html
           <!DOCTYPE html>
           <html lang="th">
@@ -148,9 +149,9 @@ jobs:
                 </a>
                 <a class="card" href="./TEST/Babylonjs/">
                   <div>
-                    <span class="badge b-babylon">BABYLON.JS 9 • ~2.2 MB</span>
+                    <span class="badge b-babylon">BABYLON.JS 9 + .GLB PBR</span>
                     <h2>เวอร์ชัน Babylon.js</h2>
-                    <p>เอนจินครบเครื่องในตัว มี HighlightLayer เส้นขอบเรืองแสง, GlowLayer, ParticleSystem และ Collision ในตัว</p>
+                    <p>โหลดโมเดลจริง espresso_machine_pro.glb + HighlightLayer ขอบเรืองแสง, GlowLayer, ParticleSystem และ Collision ในตัว</p>
                   </div>
                   <div class="cta cta-babylon">เปิดเล่น Babylon.js →</div>
                 </a>
