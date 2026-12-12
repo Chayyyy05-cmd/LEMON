@@ -4,6 +4,7 @@
   "description": "Sunrise Cafe Simulator 3D — Mobile Landscape First-Person Simulator (Babylon.js)",
   "type": "module",
   "scripts": {
+    "sync-models": "node sync-models.mjs",
     "build": "node build.mjs"
   },
   "dependencies": {

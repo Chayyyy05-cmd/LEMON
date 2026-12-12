@@ -1,0 +1,11 @@
+{
+  "repository": "Chayyyy05-cmd/models",
+  "ref": "main",
+  "assets": [
+    {
+      "id": "espresso_machine_pro",
+      "source": "assets/machines/espresso_machine_pro/espresso_machine_pro.glb",
+      "target": "assets/models/machines/espresso_machine_pro.glb"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import esbuild from 'esbuild';
+import { syncModels } from './sync-models.mjs';
 
 const rootDir = path.dirname(new URL(import.meta.url).pathname);
 const distDir = path.join(rootDir, 'dist');
@@ -79,6 +80,7 @@ async function run() {
   execFileSync('node', ['--check', bundleOut], { stdio: 'inherit' });
 
   copyAssetsToDist();
+  await syncModels({ rootDir, destDir: distDir });
 
   const jsCode = fs.readFileSync(bundleOut, 'utf8').replace(/<\/script/gi, '<\\/script');
   const cssCode = fs.readFileSync(path.join(rootDir, 'src', 'styles.css'), 'utf8');
@@ -102,7 +104,7 @@ async function run() {
 
   if (artifactPath) {
     fs.mkdirSync(path.dirname(artifactPath), { recursive: true });
-    const embeddedMap = collectEmbeddedModels(assetsDir, rootDir);
+    const embeddedMap = collectEmbeddedModels(path.join(distDir, 'assets'), distDir);
     const embeddedModelsJson = JSON.stringify(embeddedMap).replace(/<\/script/gi, '<\\/script');
     const artifactContent = buildHtml({ jsCode, cssCode, includeManifest: false, embeddedModelsJson });
     fs.writeFileSync(artifactPath, artifactContent, 'utf8');

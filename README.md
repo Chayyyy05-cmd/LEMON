@@ -4,8 +4,13 @@
 
 ## โครงสร้างโฟลเดอร์ (Repository Layout)
 - `TEST/Threejs/` — เวอร์ชัน **Three.js** (ไฟล์เบา ~651 KB, โหลดไว, Custom AABB collision & procedural geometry)
-- `TEST/Babylonjs/` — เวอร์ชัน **Babylon.js 9** (โหลดโมเดลจริง `.glb` PBR ผ่าน `@babylonjs/loaders` เช่น `assets/models/machines/espresso_machine_pro.glb`, มี `GlowLayer`, `HighlightLayer` ขอบเรืองแสง, `ParticleSystem` และระบบ `moveWithCollisions` ในตัว)
-- `TEST/models/intro_and_demo/` — คู่มือ, ชุดพร้อมต์ Ref และตัวอย่างไฟล์สร้างโมเดล `.glb` ครบวงจร ([`Prompt.md`](./TEST/models/intro_and_demo/Prompt.md), [`Manual.md`](./TEST/models/intro_and_demo/Manual.md), [`demo_espresso_machine_brief.md`](./TEST/models/intro_and_demo/demo_espresso_machine_brief.md), [`demo_espresso_ref_3q.png`](./TEST/models/intro_and_demo/demo_espresso_ref_3q.png), [`demo_espresso_ref_turnaround.png`](./TEST/models/intro_and_demo/demo_espresso_ref_turnaround.png), [`generate_espresso_glb.mjs`](./TEST/models/intro_and_demo/generate_espresso_glb.mjs), [`espresso_machine_pro.glb`](./TEST/models/intro_and_demo/espresso_machine_pro.glb))
+- `TEST/Babylonjs/` — เวอร์ชัน **Babylon.js 9** (โหลดโมเดลจริง `.glb` PBR ผ่าน `@babylonjs/loaders`, มี `GlowLayer`, `HighlightLayer` ขอบเรืองแสง, `ParticleSystem` และระบบ `moveWithCollisions` ในตัว — ดึงโมเดลตอน Build อัตโนมัติจาก [`Chayyyy05-cmd/models`](https://github.com/Chayyyy05-cmd/models) ผ่าน [`models.json`](./TEST/Babylonjs/models.json) + [`sync-models.mjs`](./TEST/Babylonjs/sync-models.mjs))
+- `TEST/models/intro_and_demo/` — สำเนาสำรองของคู่มือและไฟล์ต้นแบบ (ต้นฉบับหลักและโมเดลทั้งหมดรวมอยู่ที่ [`Chayyyy05-cmd/models`](https://github.com/Chayyyy05-cmd/models))
+
+## คลังโมเดลกลาง (Central 3D Model Repository)
+- **GitHub Repository (`models`):** https://github.com/Chayyyy05-cmd/models
+- **3D Model Gallery (พรีวิวบนมือถือ):** https://chayyyy05-cmd.github.io/models/
+- **การซิงก์โมเดลเข้าเกม:** `TEST/Babylonjs/build.mjs` และ GitHub Actions จะอ่าน `TEST/Babylonjs/models.json` เพื่อดึง `.glb` จาก `Chayyyy05-cmd/models@main` ลงใน `dist/assets/models/` ตอน Build โดยอัตโนมัติ
 
 ## ลิงก์เปิดเล่นบนมือถือ (GitHub Pages)
 - **หน้าเลือกเอนจิน (LEMON Hub):** https://chayyyy05-cmd.github.io/LEMON/
